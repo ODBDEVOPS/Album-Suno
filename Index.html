@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Album Suno - Générateur d'Albums IA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-hover: #334155;
+            --text: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, #1a1f3a 100%);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            background: var(--bg-card);
+            border-bottom: 2px solid var(--primary);
+            padding: 20px 0;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo::before {
+            content: "🎵";
+            -webkit-text-fill-color: var(--primary);
+        }
+
+        nav {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--text);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+        }
+
+        /* Sections */
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.4s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Generator Form */
+        .generator-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+        }
+
+        .form-card h2 {
+            margin-bottom: 25px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-dark);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary), #db2777);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 8px 20px rgba(236, 72, 153, 0.4);
+        }
+
+        /* Album Preview */
+        .album-preview {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+        }
+
+        .album-cover {
+            width: 100%;
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 64px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .album-cover::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 10s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .album-info h3 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .album-info p {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .tracklist {
+            margin-top: 20px;
+        }
+
+        .track-item {
+            background: var(--bg-dark);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+            border: 1px solid var(--border);
+        }
+
+        .track-item:hover {
+            background: var(--bg-hover);
+            transform: translateX(5px);
+        }
+
+        .track-number {
+            color: var(--primary);
+            font-weight: bold;
+            margin-right: 12px;
+        }
+
+        .track-duration {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Library Grid */
+        .library-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .album-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 1px solid var(--border);
+        }
+
+        .album-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+        }
+
+        .album-card-cover {
+            width: 100%;
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+        }
+
+        .album-card-info {
+            padding: 16px;
+        }
+
+        .album-card-title {
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .album-card-artist {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .album-card-stats {
+            display: flex;
+            gap: 12px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Templates */
+        .templates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .template-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 24px;
+            border: 2px solid var(--border);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .template-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);
+        }
+
+        .template-icon {
+            font-size: 36px;
+            margin-bottom: 12px;
+        }
+
+        .template-card h3 {
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+
+        .template-card p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Loading Animation */
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid var(--border);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .generator-container {
+                grid-template-columns: 1fr;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            nav {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">Album Suno</div>
+            <nav>
+                <button class="nav-btn active" data-section="generator">Créer</button>
+                <button class="nav-btn" data-section="library">Bibliothèque</button>
+                <button class="nav-btn" data-section="templates">Templates</button>
+                <button class="nav-btn" data-section="discover">Découvrir</button>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Generator Section -->
+        <section id="generator" class="section active">
+            <div class="generator-container">
+                <div class="form-card">
+                    <h2>🎨 Générateur d'Album</h2>
+                    <form id="albumForm">
+                        <div class="form-group">
+                            <label for="albumTitle">Titre de l'Album</label>
+                            <input type="text" id="albumTitle" placeholder="Ex: Nuits Électriques" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="artistName">Nom de l'Artiste</label>
+                            <input type="text" id="artistName" placeholder="Ex: Nova Dreams" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="genre">Genre Musical</label>
+                            <select id="genre" required>
+                                <option value="">Sélectionner...</option>
+                                <option value="pop">Pop</option>
+                                <option value="rock">Rock</option>
+                                <option value="electronic">Électronique</option>
+                                <option value="hiphop">Hip-Hop</option>
+                                <option value="jazz">Jazz</option>
+                                <option value="classical">Classique</option>
+                                <option value="metal">Metal</option>
+                                <option value="folk">Folk</option>
+                                <option value="ambient">Ambient</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="trackCount">Nombre de Morceaux</label>
+                            <input type="number" id="trackCount" min="3" max="20" value="8">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="mood">Ambiance</label>
+                            <input type="text" id="mood" placeholder="Ex: Mélancolique, Énergique, Sombre...">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="concept">Concept / Mots-clés</label>
+                            <textarea id="concept" placeholder="Décrivez le concept, les thèmes, les influences..."></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn">✨ Générer l'Album</button>
+                        <button type="button" class="btn btn-secondary" id="randomBtn">🎲 Aléatoire</button>
+                    </form>
+                </div>
+
+                <div class="album-preview">
+                    <div class="album-cover" id="albumCover">🎵</div>
+                    <div class="album-info">
+                        <h3 id="previewTitle">Votre Album</h3>
+                        <p id="previewArtist">Artiste</p>
+                        <p id="previewGenre">Genre</p>
+                        
+                        <div class="tracklist">
+                            <h4>Tracklist</h4>
+                            <div id="tracklistPreview"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Library Section -->
+        <section id="library" class="section">
+            <h2 style="margin-bottom: 20px;">📚 Ma Bibliothèque</h2>
+            <div class="library-grid" id="libraryGrid"></div>
+        </section>
+
+        <!-- Templates Section -->
+        <section id="templates" class="section">
+            <h2 style="margin-bottom: 20px;">📋 Templates Prédéfinis</h2>
+            <div class="templates-grid" id="templatesGrid"></div>
+        </section>
+
+        <!-- Discover Section -->
+        <section id="discover" class="section">
+            <h2 style="margin-bottom: 20px;">🌟 Découvrir</h2>
+            <div class="library-grid" id="discoverGrid"></div>
+        </section>
+    </div>
+
+    <script>
+        // Data Storage
+        const TEMPLATES_DATA = [
+            {
+                id: 1,
+                icon: "🌊",
+                name: "Album Concept Prog",
+                description: "Un voyage musical progressif avec des structures complexes",
+                genre: "rock",
+                tracks: 7,
+                mood: "Épique, Contemplatif"
+            },
+            {
+                id: 2,
+                icon: "☕",
+                name: "Mixtape Lo-Fi",
+                description: "Ambiances détendues parfaites pour le travail ou la relaxation",
+                genre: "electronic",
+                tracks: 12,
+                mood: "Chill, Nostalgique"
+            },
+            {
+                id: 3,
+                icon: "🌆",
+                name: "EP Synthwave 80s",
+                description: "Synthétiseurs rétro-futuristes et nostalgie néon",
+                genre: "electronic",
+                tracks: 5,
+                mood: "Énergique, Rétro"
+            },
+            {
+                id: 4,
+                icon: "🌻",
+                name: "Album Pop Optimiste",
+                description: "Mélodies accrocheuses et production moderne",
+                genre: "pop",
+                tracks: 10,
+                mood: "Joyeux, Entrainant"
+            },
+            {
+                id: 5,
+                icon: "🎸",
+                name: "Rock Garage Raw",
+                description: "Son brut et énergie authentique",
+                genre: "rock",
+                tracks: 8,
+                mood: "Énergique, Rebelle"
+            },
+            {
+                id: 6,
+                icon: "🌙",
+                name: "Ambient Nocturne",
+                description: "Paysages sonores apaisants pour la nuit",
+                genre: "ambient",
+                tracks: 6,
+                mood: "Apaisant, Mystérieux"
+            }
+        ];
+
+        let library = JSON.parse(localStorage.getItem('albumLibrary')) || [];
+        let currentAlbum = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTemplates();
+            loadLibrary();
+            loadDiscoverFeed();
+            setupEventListeners();
+        });
+
+        // Event Listeners
+        function setupEventListeners() {
+            // Navigation
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const section = btn.dataset.section;
+                    switchSection(section);
+                });
+            });
+
+            // Form submission
+            document.getElementById('albumForm').addEventListener('submit', generateAlbum);
+            
+            // Random button
+            document.getElementById('randomBtn').addEventListener('click', generateRandom);
+        }
+
+        function switchSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(sectionId).classList.add('active');
+            document.querySelector(`[data-section="${sectionId}"]`).classList.add('active');
+        }
+
+        // Album Generation
+        function generateAlbum(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('albumTitle').value;
+            const artist = document.getElementById('artistName').value;
+            const genre = document.getElementById('genre').value;
+            const trackCount = parseInt(document.getElementById('trackCount').value);
+            const mood = document.getElementById('mood').value;
+            const concept = document.getElementById('concept').value;
+
+            const tracks = generateTracks(trackCount, genre, mood, concept);
+            
+            currentAlbum = {
+                id: Date.now(),
+                title,
+                artist,
+                genre,
+                mood,
+                concept,
+                tracks,
+                createdAt: new Date().toISOString()
+            };
+
+            updatePreview(currentAlbum);
+            saveToLibrary(currentAlbum);
+        }
+
+        function generateTracks(count, genre, mood, concept) {
+            const tracks = [];
+            const trackPrefixes = ['Intro:', 'Part I:', 'Interlude:', 'Part II:', 'Outro:', '', '', '', '', ''];
+            
+            for (let i = 1; i <= count; i++) {
+                const duration = Math.floor(Math.random() * 180) + 120; // 2-5 min
+                const prefix = i === 1 ? trackPrefixes[0] : i === count ? trackPrefixes[4] : trackPrefixes[Math.floor(Math.random() * trackPrefixes.length)];
+                
+                tracks.push({
+                    number: i,
+                    title: `${prefix ? prefix + ' ' : ''}${generateTrackTitle(genre, mood)}`,
+                    duration: formatDuration(duration)
+                });
+            }
+            
+            return tracks;
+        }
+
+        function generateTrackTitle(genre, mood) {
+            const words = {
+                pop: ['Dreams', 'Hearts', 'Lights', 'Summer', 'Dancing', 'Love', 'Stars'],
+                rock: ['Thunder', 'Fire', 'Wild', 'Revolution', 'Echoes', 'Storm', 'Rebel'],
+                electronic: ['Digital', 'Neon', 'Pulse', 'Waves', 'Circuit', 'Cosmic', 'Sync'],
+                hiphop: ['Streets', 'Flow', 'Vision', 'Rise', 'Crown', 'Legacy', 'Truth'],
+                jazz: ['Blue', 'Midnight', 'Velvet', 'Smooth', 'Soul', 'Swing', 'Rhythm'],
+                ambient: ['Drift', 'Ethereal', 'Solace', 'Horizon', 'Whisper', 'Float', 'Calm']
+            };
+
+            const genreWords = words[genre] || words.pop;
+            const word1 = genreWords[Math.floor(Math.random() * genreWords.length)];
+            const word2 = genreWords[Math.floor(Math.random() * genreWords.length)];
+            
+            return Math.random() > 0.5 ? word1 : `${word1} ${word2}`;
+        }
+
+        function formatDuration(seconds) {
+            const min = Math.floor(seconds / 60);
+            const sec = seconds % 60;
+            return `${min}:${sec.toString().padStart(2, '0')}`;
+        }
+
+        function updatePreview(album) {
+            document.getElementById('previewTitle').textContent = album.title;
+            document.getElementById('previewArtist').textContent = album.artist;
+            document.getElementById('previewGenre').textContent = `${album.genre} • ${album.tracks.length} morceaux`;
+            
+            const tracklistHtml = album.tracks.map(track => `
+                <div class="track-item">
+                    <div>
+                        <span class="track-number">${track.number}.</span>
+                        ${track.title}
+                    </div>
+                    <span class="track-duration">${track.duration}</span>
+                </div>
+            `).join('');
+            
+            document.getElementById('tracklistPreview').innerHTML = tracklistHtml;
+        }
+
+        function generateRandom() {
+            const genres = ['pop', 'rock', 'electronic', 'hiphop', 'jazz', 'ambient', 'folk', 'metal'];
+            const moods = ['Mélancolique', 'Énergique', 'Sombre', 'Joyeux', 'Mystérieux', 'Apaisant', 'Intense'];
+            
+            document.getElementById('albumTitle').value = `Album ${Math.floor(Math.random() * 1000)}`;
+            document.getElementById('artistName').value = `Artiste ${Math.floor(Math.random() * 100)}`;
+            document.getElementById('genre').value = genres[Math.floor(Math.random() * genres.length)];
+            document.getElementById('trackCount').value = Math.floor(Math.random() * 8) + 6;
+            document.getElementById('mood').value = moods[Math.floor(Math.random() * moods.length)];
+            document.getElementById('concept').value = 'Album généré aléatoirement';
+        }
+
+        // Library Management
+        function saveToLibrary(album) {
+            library.unshift(album);
+            if (library.length > 50) library.pop();
+            localStorage.setItem('albumLibrary', JSON.stringify(library));
+            loadLibrary();
+        }
+
+        function loadLibrary() {
+            const grid = document.getElementById('libraryGrid');
+            
+            if (library.length === 0) {
+                grid.innerHTML = '<p style="color: var(--text-secondary);">Aucun album dans votre bibliothèque. Créez-en un !</p>';
+                return;
+            }
+            
+            grid.innerHTML = library.map(album => createAlbumCard(album)).join('');
+        }
+
+        function createAlbumCard(album) {
+            const emojis = ['🎵', '🎸', '🎹', '🎤', '🎧', '🎼', '🎺', '🎻'];
+            const emoji = emojis[Math.floor(Math.random() * emojis.length)];
+            
+            return `
+                <div class="album-card">
+                    <div class="album-card-cover">${emoji}</div>
+                    <div class="album-card-info">
+                        <div class="album-card-title">${album.title}</div>
+                        <div class="album-card-artist">${album.artist}</div>
+                        <div class="album-card-stats">
+                            <span>🎵 ${album.tracks.length} morceaux</span>
+                            <span>🎨 ${album.genre}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Templates
+        function loadTemplates() {
+            const grid = document.getElementById('templatesGrid');
+            grid.innerHTML = TEMPLATES_DATA.map(template => `
+                <div class="template-card" onclick="applyTemplate(${template.id})">
+                    <div class="template-icon">${template.icon}</div>
+                    <h3>${template.name}</h3>
+                    <p>${template.description}</p>
+                    <div style="margin-top: 12px; color: var(--text-secondary); font-size: 12px;">
+                        ${template.tracks} morceaux • ${template.genre}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function applyTemplate(templateId) {
+            const template = TEMPLATES_DATA.find(t => t.id === templateId);
+            if (!template) return;
+            
+            document.getElementById('albumTitle').value = template.name;
+            document.getElementById('artistName').value = 'Mon Artiste';
+            document.getElementById('genre').value = template.genre;
+            document.getElementById('trackCount').value = template.tracks;
+            document.getElementById('mood').value = template.mood;
+            document.getElementById('concept').value = template.description;
+            
+            switchSection('generator');
+        }
+
+        // Discover Feed
+        function loadDiscoverFeed() {
+            const grid = document.getElementById('discoverGrid');
+            const mockAlbums = [
+                { title: 'Cosmic Dreams', artist: 'Stellar Waves', genre: 'electronic', tracks: 9 },
+                { title: 'Urban Legends', artist: 'City Poets', genre: 'hiphop', tracks: 12 },
+                { title: 'Midnight Blues', artist: 'Soul Sisters', genre: 'jazz', tracks: 8 },
+                { title: 'Electric Thunder', artist: 'Storm Riders', genre: 'rock', tracks: 10 }
+            ];
+            
+            grid.innerHTML = mockAlbums.map(album => createAlbumCard(album)).join('');
+        }
+
+        // Make functions globally accessible
+        window.applyTemplate = applyTemplate;
+    </script>
+</body>
+</html>
